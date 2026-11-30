@@ -1,7 +1,9 @@
 # EXE — Execution
 
+**Work happens in:** [`eclipse-canon-c/concurrency`](https://github.com/eclipse-canon-c/concurrency) (planned, not yet created).
+
 Code that deals in time, threads and scheduling. Every `EXE` extension
-meets Canon-C's single-threaded contract (`CANON-C-BASELINE.md`, §4) head
+meets Canon-C's single-threaded contract (`BASELINE.md`, §4) head
 on, so M-7.1 is its first obligation: keep the contract and say so, or
 state in one place exactly how the extension changes it.
 

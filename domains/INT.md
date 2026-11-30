@@ -1,5 +1,7 @@
 # INT — Interaction
 
+**Work happens in:** [`eclipse-canon-c/interaction`](https://github.com/eclipse-canon-c/interaction) (planned, not yet created).
+
 Code that runs a screen, takes input, plays audio. The furthest class from
 the verified core: such libraries usually own the main loop and call the
 program back once per frame or event, so contact is `callback` and

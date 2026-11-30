@@ -1,5 +1,7 @@
 # ENV — Environment
 
+**Work happens in:** [`eclipse-canon-c/io`](https://github.com/eclipse-canon-c/io) (planned, not yet created).
+
 Code that moves data between the program and something outside it: files,
 networks, devices, log sinks. Typical contact is `handle`: an open file,
 socket, connection or device the caller owns and releases. Proofs, where an

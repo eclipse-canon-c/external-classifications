@@ -1,9 +1,11 @@
 # CMP — Computation
 
+**Work happens in:** [`eclipse-canon-c/computation`](https://github.com/eclipse-canon-c/computation) (planned, not yet created).
+
 Code that reads and writes only the memory it is given. No handle outlives
 a call, no callback reaches the caller's schedule, no global. This is the
 class closest to the verified core: an extension here can keep `pure`
-contact, Tier 0 or 1, and `verified-only` reliance, and so can reach E4.
+contact, Tier 0 or 1, and E4 footing, and so can reach E4.
 
 Obligations common to every `CMP` code:
 
@@ -11,7 +13,7 @@ Obligations common to every `CMP` code:
   or `data/` containers), with capacity checked before writing.
 - Arithmetic on sizes and indices uses `core/primitives/checked.h`.
 - No allocation, or allocation only from a caller-supplied arena or pool.
-- Results are deterministic for the same inputs, or the entry says why not.
+- Results are deterministic for the same inputs, or the sheet says why not.
 
 ---
 

@@ -1,21 +1,81 @@
 # The classification label
 
-Every registered extension carries one label of six fields:
+Every classified extension carries one label, whoever classifies it and
+whether or not it is ever published:
 
 ```
-<name> — <domain> · <evidence> · <contact> · <tier> · <core reliance> · Canon-C @ <commit>
+<status> · <name> <version> — <domain> · E<own>[ [P k/n]][ [n dev]] on E<footing> · <assurance>[:<separation>]·<visibility> · <contact> · <tier> · Canon-C @ <commit> · <scheme>
+```
+
+For example (an invented extension, for the shape only):
+
+```
+active · fixq 1.4.0 — CMP.NUM · E3 [P 2/3] on E4 · replayed:external·public · pure · T0 · Canon-C @ 64cb151 · CLS-005
+```
+
+The **short form**, the least that may be shown anywhere (a badge, a
+table, a README, a bill of materials), keeps the status, the name and
+version, the domain and the tier of trust:
+
+```
+active · fixq 1.4.0 — CMP.NUM · E3 [P 2/3] on E4 · replayed:external·public
 ```
 
 Each field answers one question:
 
-| field | question |
-|-------|----------|
-| domain | What does it do? |
-| evidence | How strongly is it checked? |
-| contact | How does it touch the world outside the memory it is given? |
-| tier | What must the platform provide? |
-| core reliance | How much of what it builds on is proved? |
-| Canon-C pin | Against which core was all of this checked? |
+| field | question | kind |
+|-------|----------|------|
+| status | Does the label still hold today? | gate (`SECURITY.md`, §2; `TRUST.md`, §5) |
+| name and version | Which extension, and which release of it? | identity |
+| domain | What does it do? | facet |
+| evidence | What was shown about its own code? | trust (`TRUST.md`, §2) |
+| footing | What does it stand on, as it uses it? | trust (`TRUST.md`, §3) |
+| assurance | Who confirmed it, how independent are they, who can see the evidence? | trust (`TRUST.md`, §4) |
+| contact | How does it touch the world outside the memory it is given? | facet |
+| tier | What must the platform provide? | facet |
+| Canon-C pin | Against which core was all of this checked? | identity |
+| scheme | Which version of this scheme does the label follow? | identity |
+
+**The tier of trust** is evidence, footing and assurance together, as
+`E3 on E4 · replayed:external·public`. How tiers of trust compare, with
+each other and with Canon-C's own, is [`TRUST.md`](TRUST.md).
+
+A label is about one subject: today, an extension's sources at a
+commit, in a stated configuration (`ARTIFACTS.md`). Accepted deviations
+from Required rules are counted beside its evidence, as `E3 [2 dev]`
+(`DEVIATIONS.md`, §4).
+
+---
+
+## 0. What a label is, and is not
+
+A label is a **statement of what was observed**: which checks ran, with
+which tools, on which subject, against which Canon-C commit, by whom. It
+is true or false as a matter of record, and anyone with access to the
+evidence can check it.
+
+It is not:
+
+- **a warranty.** It promises nothing about behaviour beyond what the
+  evidence shows, and no one who gives or checks a label accepts
+  liability through it. The repository's licence disclaims warranty for
+  the scheme; the same applies to every label given under it.
+- **a judgment of fitness** for any product, use or market. That is for
+  whoever builds the product, under their own process.
+- **a conformity statement or a certification.** No label, badge or
+  classification sheet names a safety or security standard, or a level
+  under one: no SIL, ASIL, DAL, software safety class or similar. A sheet
+  may carry an **assessor's notes** section listing which artefacts exist
+  (requirements trace, coverage report, MISRA record, proof report, tool
+  versions) for an integrator's own qualification work, without claiming
+  conformity to anything.
+- **an interpretation of regulation.** The scheme produces evidence and
+  describes it, in human- and machine-readable form. Whether that evidence
+  serves an obligation under any law (product liability, cyber-resilience,
+  medical or automotive regulation) is for whoever bears the obligation.
+- **a score.** Two labels are compared component by component
+  (`TRUST.md`, §6). One component being higher says nothing about
+  another, and none is summed with another.
 
 ---
 
@@ -25,7 +85,7 @@ Each field answers one question:
 
 One code from [`domains/`](domains/README.md): a class and a subclass,
 for example `CMP.NUM`. An extension spanning two domains is two modules,
-each with its own code; an extension is registered under the code of its
+each with its own code; an extension is classified under the code of its
 main purpose and lists the others.
 
 | class | the code touches | subclasses |
@@ -39,7 +99,10 @@ main purpose and lists the others.
 ### 1.2 Evidence
 
 `E0` to `E4`, as [`TESTING.md`](TESTING.md) defines them: Listed,
-Conformant, Tested, Analysed, Verified.
+Conformant, Tested, Analysed, Verified. Given per module: the label shows
+the floor over the modules of the public API, and a subset marker for
+proved ones, `[P k/n]`; a proved module below E3 shows `E2+P`; an E4
+module states its scope (`TRUST.md`, §2).
 
 ### 1.3 Contact
 
@@ -59,7 +122,7 @@ over `pure`.
 
 ### 1.4 Tier
 
-`T0`, `T1` or `T2` (`CANON-C-BASELINE.md`, §2), at least the highest tier
+`T0`, `T1` or `T2` (`BASELINE.md`, §2), at least the highest tier
 of the Canon-C headers included, followed by every requirement the
 extension adds, each named (M-5.2):
 
@@ -73,68 +136,94 @@ T1+device     32-bit size_t, and a device the extension drives
 Named requirements in use are listed in `domains/README.md`; a new one is
 added by record.
 
-### 1.5 Core reliance
+### 1.5 Footing
 
-How much of the Canon-C code the extension reaches is proved. Computed by
-the include check (`TESTING.md`, E1) from every Canon-C header the
-extension's headers reach, against `CANON-C-BASELINE.md`, §3:
+The lowest evidence class of the code the extension runs but did not
+write (Canon-C, and any extension it builds on), counting a Canon-C
+function at E4 only where it is proved **as the extension uses it**:
+its instantiation types, the target's machine model and the configuration
+all among those Canon-C proves. Otherwise it counts at the class its
+tests support, as [`CALIBRATION.md`](CALIBRATION.md) gives it. Code that
+expands to nothing (types, declarations, `ownership.h`'s annotations)
+does not lower footing; a macro that generates functions counts as the
+code it generates. Foreign libraries are not on this scale; they are
+shown as `soup:<library>@<version> (<share>)` in the sheet.
 
-| value | every Canon-C header reached is |
-|-------|---------------------------------|
-| `verified-only` | a verification unit, or a header the units include (`types.h`, `sizes.h`, `contract.h`) |
-| `reviewed` | as above, or reviewed but not proved (`queue.h`, `data/convenience/`) |
-| `mixed` | anything else, including `algo/`, `util/`, `scope.h`, `ownership.h` |
-
-`ownership.h`'s annotations (`owned()`, `borrowed()`, `moved()`,
-`dropped()`) expand to no code; an extension that reaches `ownership.h`
-only for them, and is otherwise `verified-only`, is `verified-only`. One
-that instantiates `DEFINE_OWNED` or `DEFINE_BORROWED`, which generate
-functions no Canon-C proof covers, is `mixed`. (This exception is
-open: `OPEN-QUESTIONS.md`, C1.)
-
-`E4` requires `verified-only` for the code it proves.
+The full rules are `TRUST.md`, §3. `E4` evidence requires E4 footing on
+every path its proof reaches.
 
 ### 1.6 Canon-C pin
 
-A Canon-C commit, short form in the label, full form in the entry. Every
-other field is true at this commit. A foreign library's version, when
-there is one, is in the entry, not the label.
+A Canon-C commit, short form in the label, full form in the sheet. Every
+other field is true at this commit, and footing is worked out against it,
+never against this repository's baseline. A foreign library's version,
+when there is one, is in the sheet, not the label.
+
+### 1.7 Assurance
+
+Who, other than the extension's authors, confirmed the label, and so how
+much a reader who did not check the evidence must take on trust:
+
+| value | means |
+|-------|-------|
+| `claimed` | a sheet exists; its evidence has not been made available outside the authors' team |
+| `shown` | the evidence has been made available to at least one party outside the authors' team |
+| `replayed` | a named non-author re-ran the runs that support the label, from source at its commit, and got its results |
+| `examined` | replayed, and a named examiner outside the authors' organization reviewed its judgement items |
+
+With a **separation** (`peer`: the author's organization, another team;
+`external`: another organization; `assessor`: another organization under
+a named competence regime) and a **visibility** (`private`, `shared`,
+`public`). The rules, the same for every assurance, are `TRUST.md`, §4.
+The scheme is the same whoever classifies: the same rules, evidence
+classes and sheet; only who confirmed, and who can see, differ.
+
+### 1.8 Scheme
+
+The latest CLS record the label follows (`records/`), for example
+`CLS-005`. Labels following different versions are compared only where
+the later version's record says a value is unchanged.
 
 ---
 
 ## 2. Assigning a label
 
-- A label is assigned from the extension's repository at the commit its
-  entry names: its code, its CI's runs, its records. Claims in prose count
-  for nothing.
+- A label is assigned from the extension's sources at the commit its
+  sheet names: its code, its automated runs, its records. Claims in prose
+  count for nothing, whatever the assurance.
 - Each field is assigned on its own. A high evidence class does not
   imply a narrow contact, nor the reverse.
 - When a field cannot be decided, the lower value is given and the
-  question is written in the entry.
+  question is written in the sheet.
 
 ## 3. Keeping a label
 
 - **Re-pinning.** When an extension moves to a new Canon-C commit, its
-  label holds only once its CI has passed at that commit. Until then the
-  entry shows the old pin.
+  label holds only once its automated runs have passed at that commit.
+  Until then the sheet shows the old pin.
 - **Baseline moves.** When this repository moves its own Canon-C pin
-  (`CANON-C-BASELINE.md`), core reliance is recomputed for every entry:
-  a header that becomes a verification unit can raise it; one that loses
-  its unit can lower it.
+  (`BASELINE.md`), `CALIBRATION.md` is re-read at the new commit. An
+  extension's footing stays as worked out at its own pin; a registered
+  extension whose Canon-C functions changed between its pin and the new
+  baseline is flagged, so that its owner can re-pin.
 - **Lost evidence.** A requirement that stops holding (a job removed, a
   pin left stale) lowers the class to the highest that still holds. The
-  entry says when and why.
+  sheet says when and why.
 
 ## 4. Extensions built on extensions
 
-An extension that includes another registered extension:
+An extension that includes another classified extension:
 
-- names it, and its label, in its entry;
-- has core reliance no higher than the extension it includes;
-- carries its own evidence class, and the entry states the lower of the
-  two for the composed code.
+- names it, and its label, in its sheet;
+- counts it in its footing, at its evidence class (`TRUST.md`, FT-1);
+- shows the assurance it inherits beside its own, for the composed code:
+  an extension `replayed:external` built on one `claimed` says so, and
+  never shows its own assurance alone for code it did not have confirmed.
 
 ## 5. Changing this scheme
 
 A change to a field, a value or a rule here is a record in `records/`
-(CLS-NNN). The record names every registered entry it moves.
+(CLS-NNN). The record names every registered entry it moves. Those who
+keep labels outside the registry apply it when they move to the version
+of the scheme that contains it; the label's scheme field names that
+version.

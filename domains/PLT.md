@@ -1,5 +1,7 @@
 # PLT — Platform
 
+**Work happens in:** [`eclipse-canon-c/platform`](https://github.com/eclipse-canon-c/platform) (planned, not yet created).
+
 Code that serves the build rather than the running program: test
 harnesses, target support, adapters to platform standards. Contact at run
 time is either none (`TEST`, most of `TARGET`) or that of the standard

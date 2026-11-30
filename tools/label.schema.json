@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/eclipse-canon-c/external-classifications/tools/label.schema.json",
+  "title": "Canon-C extension classification label",
+  "description": "DRAFT. The machine-readable form of a label (CLASSIFICATION.md) and the facts a package or bill of materials needs (ARTIFACTS.md). Field values follow the scheme at the CLS record named in scheme_version.",
+  "type": "object",
+  "required": [
+    "name",
+    "version",
+    "subject",
+    "domain",
+    "evidence",
+    "footing",
+    "assurance",
+    "contact",
+    "tier",
+    "canon_c_commit",
+    "scheme_version",
+    "status"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "scheme_version": {
+      "type": "string",
+      "pattern": "^CLS-[0-9]{3}$",
+      "description": "The latest CLS record the label follows."
+    },
+    "status": {
+      "enum": [
+        "active",
+        "advisory",
+        "suspended",
+        "withdrawn",
+        "unmaintained"
+      ]
+    },
+    "subject": {
+      "type": "object",
+      "required": [
+        "level",
+        "identifier"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "enum": [
+            "source",
+            "package",
+            "deployment"
+          ]
+        },
+        "identifier": {
+          "type": "string",
+          "description": "Repository and commit, or the owner's version identifier."
+        },
+        "configuration": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Macros and flags in force when the evidence was produced."
+        },
+        "machine_model": {
+          "type": "string",
+          "description": "For E4: the Frama-C machine model of the proofs."
+        }
+      }
+    },
+    "domain": {
+      "type": "string",
+      "pattern": "^(CMP|EXE|ENV|INT|PLT)\\.[A-Z]+$"
+    },
+    "other_domains": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(CMP|EXE|ENV|INT|PLT)\\.[A-Z]+$"
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "floor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "floor": {
+          "enum": [
+            "E0",
+            "E1",
+            "E2",
+            "E3",
+            "E4"
+          ]
+        },
+        "proved_modules": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "modules": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "proved_below_e3": {
+          "type": "boolean",
+          "description": "True when a module is proved but below E3 (shown E2+P)."
+        }
+      }
+    },
+    "footing": {
+      "enum": [
+        "E0",
+        "E1",
+        "E2",
+        "E3",
+        "E4"
+      ],
+      "description": "TRUST.md, section 3."
+    },
+    "assurance": {
+      "type": "object",
+      "required": [
+        "level",
+        "visibility"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "enum": [
+            "claimed",
+            "shown",
+            "replayed",
+            "examined"
+          ]
+        },
+        "separation": {
+          "enum": [
+            "peer",
+            "external",
+            "assessor"
+          ]
+        },
+        "visibility": {
+          "enum": [
+            "private",
+            "shared",
+            "public"
+          ]
+        },
+        "statements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "by",
+              "date",
+              "kind"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "replay",
+                  "examination"
+                ]
+              },
+              "by": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "covers_commit": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "deviations": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "required": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "advisory": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pinned_tests": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pinned_findings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mcdc_unexplained": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unproved_own": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unproved_inherited": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "contact": {
+      "enum": [
+        "pure",
+        "handle",
+        "callback",
+        "global"
+      ]
+    },
+    "tier": {
+      "type": "string",
+      "pattern": "^T[0-2](\\+[a-z]+)*$"
+    },
+    "canon_c_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "security_contact": {
+      "type": "string"
+    },
+    "foreign_libraries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "version"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "licence": {
+            "type": "string"
+          },
+          "purl": {
+            "type": "string",
+            "description": "Package URL, for matching advisories."
+          }
+        }
+      }
+    },
+    "foreign_code": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "version",
+          "share"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "share": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "builds_on": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Names of classified extensions this one includes (CLASSIFICATION.md, section 4)."
+    },
+    "sheet": {
+      "type": "string",
+      "description": "Where the full classification sheet is, or 'private'."
+    }
+  }
+}

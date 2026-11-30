@@ -1,13 +1,19 @@
 # Registry
 
-Extensions classified against Canon-C. Each row's full sheet is under
-`registry/<name>.md`, filled from `templates/registry-entry.md`.
-`CLASSIFICATION.md` defines the fields; `METHODOLOGY.md`, §9 says how to
-register.
+Extensions classified publicly against Canon-C: their sources, automated
+runs and records are open, and this repository's reviewers replayed the
+label (`METHODOLOGY.md`, §9.3). Each row's full
+sheet is under `registry/<name>.md`, filled from
+`templates/classification-sheet.md`.
 
-| extension | repository | domain | evidence | contact | tier | core reliance | Canon-C @ | entry |
-|-----------|------------|--------|----------|---------|------|---------------|-----------|-------|
-| *none yet* | | | | | | | | |
+Extensions whose labels are kept privately are not listed here, and do
+not need to be: their labels are kept by their owners
+(`METHODOLOGY.md`, §9.1, §9.2). A missing extension is not an
+unclassified one.
+
+| status | extension | sources | domain | evidence on footing | assurance | contact | tier | Canon-C @ | sheet |
+|--------|-----------|---------|--------|---------------------|-----------|---------|------|-----------|-------|
+| | *none yet* | | | | | | | | |
 
 ## By domain
 
